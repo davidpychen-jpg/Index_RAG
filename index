@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinSight · 智能金融分析平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKEN SYSTEM ── */
+    :root {
+      --ink:       #0A0E1A;
+      --ink-mid:   #1C2333;
+      --ink-soft:  #2E3A55;
+      --silver:    #8A97AF;
+      --mist:      #C4CEDF;
+      --fog:       #E8EDF5;
+      --paper:     #F4F7FC;
+      --white:     #FFFFFF;
+ 
+      --gold:      #D4A842;
+      --gold-glow: rgba(212, 168, 66, 0.18);
+      --gold-dim:  rgba(212, 168, 66, 0.06);
+      --teal:      #2AABB8;
+      --teal-glow: rgba(42, 171, 184, 0.14);
+      --danger:    #E05252;
+ 
+      --radius-sm: 6px;
+      --radius:    12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+ 
+      --shadow-card: 0 2px 16px rgba(10,14,26,0.10), 0 1px 4px rgba(10,14,26,0.06);
+      --shadow-lift: 0 8px 40px rgba(10,14,26,0.14), 0 2px 8px rgba(10,14,26,0.08);
+      --shadow-glow-gold: 0 0 32px rgba(212,168,66,0.22);
+ 
+      --t: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+ 
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      background: var(--ink);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+ 
+    /* ── AMBIENT BACKGROUND ── */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(42,171,184,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 80%, rgba(212,168,66,0.06) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, rgba(28,35,51,0.9) 0%, var(--ink) 100%);
+    }
+ 
+    /* Animated grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(138,151,175,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(138,151,175,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridDrift 60s linear infinite;
+    }
+    @keyframes gridDrift {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(48px); }
+    }
+ 
+    /* ── LAYOUT ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px 60px;
+    }
+ 
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid rgba(138,151,175,0.10);
+      margin-bottom: 48px;
+    }
+ 
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal) 0%, #1A8F9A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(42,171,184,0.3);
+    }
+    .logo-mark svg { width: 20px; height: 20px; }
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .logo-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--white);
+    }
+    .logo-name span { color: var(--gold); }
+    .logo-tagline {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--silver);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+ 
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--silver);
+      font-weight: 500;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3DDC84;
+      box-shadow: 0 0 8px #3DDC84;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.6; transform: scale(0.85); }
+    }
+    .header-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--silver);
+    }
+ 
+    /* ── HERO SECTION ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(212,168,66,0.2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--gold) 0%, #E8C060 50%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: var(--silver);
+      font-weight: 400;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+ 
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 32px 0 0;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.5px;
+    }
+    .stat-value.gold { color: var(--gold); }
+    .stat-value.teal { color: var(--teal); }
+    .stat-label {
+      font-size: 11px;
+      color: var(--silver);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+    .stat-divider {
+      width: 1px;
+      background: rgba(138,151,175,0.15);
+      align-self: stretch;
+    }
+ 
+    /* ── TAB NAVIGATION ── */
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      background: rgba(28,35,51,0.7);
+      border: 1px solid rgba(138,151,175,0.10);
+      border-radius: var(--radius-lg);
+      padding: 5px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(12px);
+      width: fit-content;
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 24px;
+      border-radius: calc(var(--radius-lg) - 4px);
+      border: none;
+      background: transparent;
+      color: var(--silver);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--t);
+      position: relative;
+      white-space: nowrap;
+    }
+    .tab-btn .tab-icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.7;
+      transition: opacity var(--t);
+    }
+    .tab-btn:hover {
+      color: var(--white);
+      background: rgba(138,151,175,0.08);
+    }
+    .tab-btn.active {
+      background: var(--ink-mid);
+      color: var(--white);
+      box-shadow: var(--shadow-card);
+    }
+    .tab-btn.active .tab-icon { opacity: 1; }
+    .tab-btn.active[data-tab="tech"] .tab-icon { color: var(--teal); }
+    .tab-btn.active[data-tab="rag"]  .tab-icon { color: var(--gold); }
+ 
+    .tab-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+    .tab-badge.teal { background: var(--teal-glow); color: var(--teal); }
+    .tab-badge.gold { background: var(--gold-dim);  color: var(--gold); }
+ 
+    /* ── CONTENT PANELS ── */
+    .panels { position: relative; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: panelIn 0.35s cubic-bezier(0.22,1,0.36,1); }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    /* ── PANEL LAYOUT ── */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+ 
+    /* ── SIDEBAR ── */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+ 
+    .card {
+      background: rgba(28,35,51,0.6);
+      border: 1px solid rgba(138,151,175,0.10);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      transition: box-shadow var(--t), border-color var(--t);
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lift);
+      border-color: rgba(138,151,175,0.18);
+    }
+ 
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .card-title::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .card-title.teal::before { background: var(--teal); }
+    .card-title.gold::before { background: var(--gold); }
+ 
+    /* Feature list */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--mist);
+      line-height: 1.4;
+    }
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .feature-icon.teal { background: var(--teal-glow); }
+    .feature-icon.gold { background: var(--gold-dim); }
+ 
+    /* Tip box */
+    .tip-box {
+      background: var(--gold-dim);
+      border: 1px solid rgba(212,168,66,0.15);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 12px;
+      color: rgba(212,168,66,0.85);
+      line-height: 1.6;
+    }
+    .tip-box.teal {
+      background: var(--teal-glow);
+      border-color: rgba(42,171,184,0.15);
+      color: rgba(42,171,184,0.85);
+    }
+    .tip-title {
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+ 
+    /* Mini metric */
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mini-metric {
+      background: rgba(10,14,26,0.4);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .mini-metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .mini-metric-val.teal { color: var(--teal); }
+    .mini-metric-val.gold { color: var(--gold); }
+    .mini-metric-val.green { color: #3DDC84; }
+    .mini-metric-val.red { color: var(--danger); }
+    .mini-metric-label {
+      font-size: 10px;
+      color: var(--silver);
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+ 
+    /* ── IFRAME CONTAINER ── */
+    .iframe-wrapper {
+      position: relative;
+    }
+    .iframe-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(28,35,51,0.8);
+      border: 1px solid rgba(138,151,175,0.10);
+      border-bottom: none;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      backdrop-filter: blur(16px);
+    }
+    .iframe-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .iframe-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .iframe-indicator.teal { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+    .iframe-indicator.gold { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+    .iframe-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .iframe-sublabel {
+      font-size: 11px;
+      color: var(--silver);
+    }
+    .iframe-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .traffic-lights {
+      display: flex;
+      gap: 5px;
+    }
+    .tl { width: 11px; height: 11px; border-radius: 50%; }
+    .tl-red  { background: #FF5F57; }
+    .tl-yellow { background: #FEBC2E; }
+    .tl-green { background: #28C840; }
+ 
+    .iframe-shell {
+      border: 1px solid rgba(138,151,175,0.10);
+      border-top: none;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      overflow: hidden;
+      background: rgba(10,14,26,0.3);
+      position: relative;
+    }
+    .iframe-shell iframe {
+      width: 100%;
+      display: block;
+      border: none;
+    }
+ 
+    /* Loading overlay */
+    .iframe-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,14,26,0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      transition: opacity 0.6s ease;
+    }
+    .iframe-loading.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(138,151,175,0.15);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    .spinner.gold-spin { border-top-color: var(--gold); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-size: 13px;
+      color: var(--silver);
+      font-weight: 500;
+    }
+ 
+    /* ── BOTTOM INFO BAR ── */
+    .info-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .info-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .info-chip.teal {
+      background: var(--teal-glow);
+      border-color: rgba(42,171,184,0.2);
+      color: var(--teal);
+    }
+    .info-chip.gold {
+      background: var(--gold-dim);
+      border-color: rgba(212,168,66,0.2);
+      color: var(--gold);
+    }
+    .info-chip.muted {
+      background: rgba(138,151,175,0.07);
+      border-color: rgba(138,151,175,0.12);
+      color: var(--silver);
+    }
+    .info-chip svg { width: 12px; height: 12px; }
+ 
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 60px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(138,151,175,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-brand {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .footer-brand strong { color: var(--silver); }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .footer-links a:hover { color: var(--silver); }
+    .footer-tech {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace;
+    }
+ 
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .panel-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar { flex-direction: row; flex-wrap: wrap; }
+      .sidebar .card { flex: 1 1 240px; }
+      .stats-row { gap: 20px; }
+      .stat-value { font-size: 18px; }
+    }
+    @media (max-width: 600px) {
+      .wrapper { padding: 0 16px 40px; }
+      header { flex-wrap: wrap; gap: 12px; }
+      .tab-nav { width: 100%; }
+      .tab-btn { flex: 1; justify-content: center; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+ 
+<div class="bg-canvas"></div>
+<div class="bg-grid"></div>
+ 
+<div class="wrapper">
+ 
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+          <polyline points="16 7 22 7 22 13"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">Fin<span>Sight</span></div>
+        <div class="logo-tagline">智能金融分析平台</div>
+      </div>
+    </div>
+ 
+    <div class="header-meta">
+      <div class="status-dot">
+        <div class="dot"></div>
+        系统运行中
+      </div>
+      <div class="header-time" id="clock">--:--:--</div>
+    </div>
+  </header>
+ 
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-eyebrow">AI-Powered · 实时驱动 · 多维分析</div>
+    <h1 class="hero-title">
+      量化洞察，智驱<em>决策</em>
+    </h1>
+    <p class="hero-sub">
+      整合技术指标分析与 RAG 智能问答，为您提供从数据到策略的完整金融分析解决方案。
+    </p>
+ 
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value teal">50+</div>
+        <div class="stat-label">技术指标</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-value gold">RAG</div>
+        <div class="stat-label">智能检索</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-value" style="color:#3DDC84">实时</div>
+        <div class="stat-label">数据更新</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-value">AI</div>
+        <div class="stat-label">智能分析</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ── TAB NAV ── -->
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="tech">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      指标技术分析
+      <span class="tab-badge teal">LIVE</span>
+    </button>
+    <button class="tab-btn" data-tab="rag">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      RAG 智能问答
+      <span class="tab-badge gold">AI</span>
+    </button>
+  </div>
+ 
+  <!-- ── PANELS ── -->
+  <div class="panels">
+ 
+    <!-- PANEL 1: Technical Analysis -->
+    <div class="panel active" id="panel-tech">
+      <div class="panel-grid">
+ 
+        <!-- Sidebar -->
+        <div class="sidebar">
+          <div class="card">
+            <div class="card-title teal">功能模块</div>
+            <div class="feature-list">
+              <div class="feature-item">
+                <div class="feature-icon teal">📈</div>
+                K线图与均线系统
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon teal">📊</div>
+                RSI / MACD / KDJ
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon teal">🔔</div>
+                布林带 · 支撑阻力
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon teal">⚡</div>
+                成交量异常检测
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon teal">🎯</div>
+                买卖信号标注
+              </div>
+            </div>
+          </div>
+ 
+          <div class="card">
+            <div class="card-title teal">实时快讯</div>
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <div class="mini-metric-val green">+2.34%</div>
+                <div class="mini-metric-label">沪深300</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-metric-val red">-0.87%</div>
+                <div class="mini-metric-label">纳斯达克</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-metric-val teal">¥7.21</div>
+                <div class="mini-metric-label">USD/CNY</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-metric-val gold">$3342</div>
+                <div class="mini-metric-label">黄金/盎司</div>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="tip-box teal">
+            <div class="tip-title">💡 使用提示</div>
+            在下方系统中输入股票代码（如 AAPL、0700.HK）并选择时间区间，即可获取完整技术指标分析图表。
+          </div>
+        </div>
+ 
+        <!-- iframe area -->
+        <div class="iframe-wrapper">
+          <div class="iframe-header">
+            <div class="iframe-title-group">
+              <div class="traffic-lights">
+                <div class="tl tl-red"></div>
+                <div class="tl tl-yellow"></div>
+                <div class="tl tl-green"></div>
+              </div>
+              <div>
+                <div class="iframe-label">
+                  <span style="color:var(--teal)">⬡</span> &nbsp;指标技术分析系统
+                </div>
+                <div class="iframe-sublabel">yfinance-based · Gradio UI</div>
+              </div>
+            </div>
+            <div class="iframe-actions">
+              <div class="iframe-indicator teal"></div>
+            </div>
+          </div>
+          <div class="iframe-shell">
+            <div class="iframe-loading" id="loading-tech">
+              <div class="spinner"></div>
+              <div class="loading-text">正在连接分析引擎…</div>
+            </div>
+            <iframe
+              src="https://azurecby-yfinance0606.hf.space"
+              height="520"
+              id="iframe-tech"
+              title="指标技术分析系统"
+              onload="hideLoading('loading-tech')">
+            </iframe>
+          </div>
+          <div class="info-bar">
+            <div class="info-chip teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              实时数据
+            </div>
+            <div class="info-chip muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              Yahoo Finance API
+            </div>
+            <div class="info-chip muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Hugging Face Spaces
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+    <!-- PANEL 2: RAG Q&A -->
+    <div class="panel" id="panel-rag">
+      <div class="panel-grid">
+ 
+        <!-- Sidebar -->
+        <div class="sidebar">
+          <div class="card">
+            <div class="card-title gold">功能模块</div>
+            <div class="feature-list">
+              <div class="feature-item">
+                <div class="feature-icon gold">🧠</div>
+                智能语义检索
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon gold">📄</div>
+                金融文本理解
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon gold">💬</div>
+                多轮对话推理
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon gold">🔍</div>
+                来源溯源引用
+              </div>
+              <div class="feature-item">
+                <div class="feature-icon gold">📐</div>
+                结构化答案输出
+              </div>
+            </div>
+          </div>
+ 
+          <div class="card">
+            <div class="card-title gold">示例问题</div>
+            <div class="feature-list" style="gap:7px">
+              <div class="feature-item" style="font-size:12px; color:var(--mist);">
+                <span style="color:var(--gold)">›</span> &nbsp;什么是 RSI 背离信号？
+              </div>
+              <div class="feature-item" style="font-size:12px; color:var(--mist);">
+                <span style="color:var(--gold)">›</span> &nbsp;如何判断趋势反转？
+              </div>
+              <div class="feature-item" style="font-size:12px; color:var(--mist);">
+                <span style="color:var(--gold)">›</span> &nbsp;MACD 金叉的含义？
+              </div>
+              <div class="feature-item" style="font-size:12px; color:var(--mist);">
+                <span style="color:var(--gold)">›</span> &nbsp;布林带收口意味着？
+              </div>
+            </div>
+          </div>
+ 
+          <div class="tip-box">
+            <div class="tip-title">💡 RAG 原理</div>
+            系统先从知识库检索最相关文档片段，再结合大语言模型生成精准、可溯源的金融分析答案。
+          </div>
+        </div>
+ 
+        <!-- iframe area -->
+        <div class="iframe-wrapper">
+          <div class="iframe-header">
+            <div class="iframe-title-group">
+              <div class="traffic-lights">
+                <div class="tl tl-red"></div>
+                <div class="tl tl-yellow"></div>
+                <div class="tl tl-green"></div>
+              </div>
+              <div>
+                <div class="iframe-label">
+                  <span style="color:var(--gold)">◈</span> &nbsp;RAG 智能问答系统
+                </div>
+                <div class="iframe-sublabel">Retrieval-Augmented Generation · Gradio UI</div>
+              </div>
+            </div>
+            <div class="iframe-actions">
+              <div class="iframe-indicator gold"></div>
+            </div>
+          </div>
+          <div class="iframe-shell">
+            <div class="iframe-loading" id="loading-rag">
+              <div class="spinner gold-spin"></div>
+              <div class="loading-text">正在加载知识引擎…</div>
+            </div>
+            <iframe
+              src="https://azurecby-yfinance0612.hf.space"
+              height="520"
+              id="iframe-rag"
+              title="RAG 智能问答系统"
+              onload="hideLoading('loading-rag')">
+            </iframe>
+          </div>
+          <div class="info-bar">
+            <div class="info-chip gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              RAG 架构
+            </div>
+            <div class="info-chip muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              向量知识库
+            </div>
+            <div class="info-chip muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Hugging Face Spaces
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+  </div><!-- /panels -->
+ 
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-brand">
+      <strong>FinSight</strong> &nbsp;·&nbsp; 智能金融分析平台
+    </div>
+    <div class="footer-links">
+      <a href="#">技术文档</a>
+      <a href="#">API 接口</a>
+      <a href="#">使用条款</a>
+    </div>
+    <div class="footer-tech">Powered by Gradio · yfinance · RAG</div>
+  </footer>
+ 
+</div><!-- /wrapper -->
+ 
+<script>
+  /* ── Clock ── */
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+ 
+  /* ── Tabs ── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+    });
+  });
+ 
+  /* ── Loading overlay ── */
+  function hideLoading(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add('hidden');
+      setTimeout(() => el.remove(), 700);
+    }
+  }
+ 
+  /* Fallback: remove loading after timeout */
+  setTimeout(() => hideLoading('loading-tech'), 12000);
+  setTimeout(() => hideLoading('loading-rag'),  12000);
+</script>
+</body>
+</html>
